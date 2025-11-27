@@ -1,4 +1,9 @@
-
+# para ejecutar la prueba usar los comandos tags
+npm run cucumber -- --tags "@agregarcarrito"
+npm run cucumber -- --tags "@completarcompra"
+npm run cucumber -- --tags "@completarcompra"
+npm run cucumber -- --tags "@login"
+npm run cucumber -- --tags "@vercarrito"
 # Playwright with Cucumber
 The goal of this project is to setup a baseline project to start using Playwright with Cucumber. I will describe the steps to setup the project and the steps to run the tests. Also some guidelines to follow to make the project more maintainable.
 

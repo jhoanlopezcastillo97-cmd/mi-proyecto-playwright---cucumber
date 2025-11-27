@@ -1,29 +1,52 @@
 import {
-    Given,
-    When,
-    Then,
-  } from "@cucumber/cucumber";
+  Given,
+  When,
+  Then,
+} from "@cucumber/cucumber";
 
-  import { Page, Browser, chromium, expect } from "@playwright/test";
+import { Page, Browser, chromium, expect } from "@playwright/test";
 
-  let browser: Browser;
-  let page: Page;
+let browser: Browser;
+let page: Page;
 
-  Given('A web browser is at the saucelabs login page', async function () {
-    // Add this to the launch options to run the tests in headless mode: {headless: false}
-    browser = await chromium.launch();
+// --- GIVEN ---
+Given(
+  'A web browser is at the saucelabs login page',
+  { timeout: 20000 }, // ⬅⬅⬅ Solución al timeout
+  async function () {
+
+    browser = await chromium.launch({ headless: false });
     page = await browser.newPage();
-    await page.goto('https://www.saucedemo.com/');
-  });
 
-  When('A user enters the username {string}, the password {string}, and clicks on the login button', async function (username: string, password: string) {
-    await page.fill('input[data-test="username"]', username);
-    await page.fill('input[data-test="password"]', password);
-    await page.click('input[data-test="login-button"]');
-  }); 
+    await page.goto('https://www.saucedemo.com/', {
+      waitUntil: 'networkidle'
+    });
 
-  Then('the url will contains the inventory subdirectory', async function () {
-    await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
+    await page.waitForLoadState('domcontentloaded');
+  }
+);
+
+// --- WHEN ---
+When(
+  'A user enters the username {string}, the password {string}, and clicks on the login button',
+  async function (username: string, password: string) {
+
+    const userInput = page.locator('input[data-test="username"]'); // mejor que tu XPath
+    const passwordInput = page.locator('input[data-test="password"]');
+    const loginButton = page.locator('input[data-test="login-button"]');
+
+    await userInput.fill(username);
+    await passwordInput.fill(password);
+    await loginButton.click();
+  }
+);
+
+// --- THEN ---
+Then(
+  'the url will contains the inventory subdirectory',
+  { timeout: 20000 },
+  async function () {
+    await page.waitForURL('https://www.saucedemo.com/inventory.html', { timeout: 15000 });
     await browser.close();
-  });
- 
+  }
+);
